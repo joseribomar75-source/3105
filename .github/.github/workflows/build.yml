@@ -1,0 +1,33 @@
+
+name: Build iOS IPA
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+      - name: Baixar projeto
+        uses: actions/checkout@v4
+
+      - name: Selecionar Xcode
+        run: sudo xcode-select -s /Applications/Xcode.app
+
+      - name: Compilar projeto
+        run: |
+          xcodebuild \
+            -project ThreeOneOSFive.xcodeproj \
+            -scheme ThreeOneOSFive \
+            -configuration Release \
+            -sdk iphoneos \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Salvar arquivos compilados
+        uses: actions/upload-artifact@v4
+        with:
+          name: iOS-Build
+          path: |
+            ~/Library/Developer/Xcode/DerivedData/**/Build/Products/Release-iphoneos/
